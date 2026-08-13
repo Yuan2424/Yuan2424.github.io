@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Super Evil ARG 😈🔥</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header id="topbar">
+    <h1>Super Evil ARG 😈🔥</h1>
+    <div id="timerBox">⏳ Time Left: <span id="timer">0:20:00</span></div>
+  </header>
+
+  <!-- START SCREEN -->
+  <section id="screen-start" class="screen active">
+    <h2>Exposition</h2>
+    <p>Solve the clues to find out what happened to Timmy.</p>
+    <p>Work quickly to discover Timmy's fate.</p>
+
+    <!-- -----Start Screen Image -->
+    <img src="timmy.png" width="500" alt="START_IMAGE">
+    <p></p>
+    <button id="btnStartGame">Begin Case</button>
+  </section>
+
+  <!-- MENU SCREEN -->
+  <section id="screen-menu" class="screen">
+    <h2>Clue Menu</h2>
+    <p>Select a clue to decipher. Decipher all the clues to find out what happened to Timmy.</p>
+
+    <div id="menuGrid" class="menuGrid"></div>
+
+    <button id="btnFinalLock" class="menuBtn" disabled>
+      Final Lock
+      <span class="status" id="statusFinal">🔒 Locked</span>
+    </button>
+
+    <button id="btnQuit" class="danger">QUIT</button>
+  </section>
+
+  <!-- PUZZLE SCREEN (re-used for every puzzle) -->
+  <section id="screen-puzzle" class="screen">
+    <h2 id="pTitle">Puzzle</h2>
+    <p id="pStory"></p>
+
+    <div class="puzzleBox">
+      <p id="pQuestion"></p>
+      <img id="pImage" src="" alt="PUZZLE_IMAGE" width="300" style="display:none;">
+      <label for="pAnswer"><b>Your Answer:</b></label><br />
+      <input id="pAnswer" type="text" placeholder="Type your answer..." />
+      <button id="btnCheckAnswer">Check</button>
+      <p class="msg" id="pMsg"></p>
+    </div>
+
+    <button id="btnBackToMenu" class="secondary">⬅ Back to Menu</button>
+  </section>
+
+  <!-- FINAL LOCK SCREEN -->
+  <section id="screen-final" class="screen">
+    <h2>Final Lock</h2>
+    <p>Enter the final code in this format: (example: <code>DATA</code>)</p>
+
+    <div class="puzzleBox">
+      <label for="finalInput"><b>Final Code:</b></label><br />
+      <input id="finalInput" type="text" placeholder="Example: DATA" />
+      <button id="btnFinalCheck">Unlock</button>
+      <p class="msg" id="finalMsg"></p>
+    </div>
+
+    <button id="btnFinalBack" class="secondary">⬅ Back to Menu</button>
+  </section>
+
+  <!-- SUCCESS -->
+  <section id="screen-success" class="screen">
+    <h2>✅ Case Successful</h2>
+    <p>You found out what happened to Timmy! He got slimed by the Super Evil ARG AI.</p>
+    <button id="btnPlayAgain">Play Again</button>
+  </section>
+
+  <!-- FAIL -->
+  <section id="screen-fail" class="screen">
+    <h2> Time’s Up</h2>
+    <p>You ran out of time.</p>
+    <button id="btnTryAgain">Try Again</button>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
