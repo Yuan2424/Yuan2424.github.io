@@ -8,7 +8,7 @@ const PUZZLES = [
     question: "Decipher this: Apttf dhz rpsslk if lsljayvjbapvu myvt jvwwly dpyl",
     image: "seven.jpg", 
     answer: "Timmy was killed by electrocution from copper wire",
-    success: "✅ Correct! The murder weapon is found."
+    success: "✅ Correct! The murder weapon is found. Letter for Case Presentation: A"
   },
   {
     id: "p2",
@@ -17,7 +17,7 @@ const PUZZLES = [
     question: "Decode: 72, 97, 114, 100, 119, 97, 114, 101, SPACE, 101, 114, 114, 111, 114",
     image: "ascii.png", 
     answer: "Hardware error",
-    success: "✅ Correct! Timmy the electrician was killed during a hardware error in which the super computer at a data center unexpectedly turned on during maintenance."
+    success: "✅ Correct! Timmy the electrician was killed during a hardware error in which the super computer at a data center unexpectedly turned on during maintenance. Letter for Case Presentation: E"
   },
   {
     id: "p3",
@@ -26,7 +26,7 @@ const PUZZLES = [
     question: "Decode: 0x41, 0x49, 0x70, 0x72, 0x6f, 0x74, 0x65, 0x63, 0x74, 0x69, 0x6f, 0x6e",
     image: "hex_explanation.png", 
     answer: "AIprotection",
-    success: "✅ Correct! Timmy proposed preventative measures to stop AI from accessing people's personal information."
+    success: "✅ Correct! Timmy proposed preventative measures to stop AI from accessing people's personal information. Letter for Case Presentation: B"
   },
   {
     id: "p4",
@@ -35,17 +35,68 @@ const PUZZLES = [
     question: "Identify which suspect the DNA matches with and type the number or type \"none.\"",
     image: "DNA_str.png", 
     answer: "none",
-    success: "✅ Correct! It seems that the DNA found at the site matches none of the prime suspects. There seems to only be DNA from Timmy."
+    success: "✅ Correct! It seems that the DNA found at the site matches none of the prime suspects. There seems to only be DNA from Timmy. Letter for Case Presentation: D"
   },
   {
     id: "p5",
     title: "Clue 5: Witnesses",
     story: "Let's see what the nearby people have to say.",
-    question: "Choose a person to further interrogate (find the one that is lying).",
+    question: "Choose a person to further interrogate (assume there is one liar and find him).",
     image: "logic.png", 
     answer: "Gerald",
-    success: "✅ Correct! The liar is Gerald. Upon further interrogation, it seems that Gerald was paid by the murderer to spread misinformation."
+    success: "✅ Correct! The liar is Gerald. Upon further interrogation, it seems that Gerald was paid by the murderer to spread misinformation. Letter for Case Presentation: C"
   },
+  // >>> CHANGED: entire p6 object replaced (was an empty placeholder with answer: "")
+  {
+  id: "p6",
+  title: "Clue 6: Accomplice",
+  story: "Upon interrogation, Gerald reveals that the money from the murderer was transferred directly to his bank account. Police pull the phone records and find an intercepted Diffie-Hellman key exchange, followed by an encrypted message from the murderer to Gerald.",
+  question: "Fill in the missing lines of code to derive Gerald's shared key and decrypt the murderer's message. Click \"Run Code\" to execute your Python, then type the decrypted message below exactly as printed to submit your answer.",
+  type: "python",
+  starterCode:
+`# Shift-cipher functions recovered from the messaging app
+def encrypt(message, key):
+    cipher = ""
+    for ch in message:
+        cipher += chr(ord(ch) + key)
+    return cipher
+
+def decrypt(ciphertext, key):
+    message = ""
+    for ch in ciphertext:
+        message += chr(ord(ch) - key)
+    return message
+
+def find_shared_key(private_key, public_key, modulus):
+    return public_key ** private_key % modulus
+
+# Public information, recovered from the phone records
+public_base = 8
+public_modulus = 29
+
+# Gerald's private key (he gave this up during interrogation)
+gerald_private_key = 7
+
+# The murderer's public key, pulled from the app's key-exchange log
+murderer_public_key = 3
+
+# The intercepted, encrypted message from the murderer to Gerald
+ciphertext = "[zq,nuxxu{z,p{xxm~\x7f8,m\x7f,|~{yu\x7fqp:"
+
+# TODO: use find_shared_key() to compute the shared key Gerald derives
+# using his own private key and the murderer's public key.
+shared_key = None  # <-- replace this
+
+# TODO: use decrypt() with the shared key to reveal the message.
+plaintext = None  # <-- replace this
+
+print("Shared key:", shared_key)
+print("Decrypted message:", plaintext)
+`,
+  answer: "One billion dollars, as promised.",
+  success: "✅ Correct! The murderer promised one billion dollars to Gerald, a surprisingly large sum from any one person... Letter for Case Presentation: F"
+}
+  // <<< END CHANGED
 
   // // PUZZLE TEMPLATE (copy/paste to add a new puzzle)
   // {
@@ -62,13 +113,13 @@ const PUZZLES = [
 //  ========= 2) FINAL LOCK =========
 
 const FINAL_LOCK = {
-  title: "Final Lock",
-  story: "You made it to the final lock. One last code to escape!",
-  question: "Enter the final code now.",
-  hint: "DATA",
-  answer: "DATA",
-  success: "✅ Final Lock solved! You escaped!",
-  wrong: "❌ Incorrect final code. Try again."
+  title: "Case Presentation",
+  story: "Present your evidence and come to a final conclusion about who the murderer is.",
+  question: "Enter the code.",
+  hint: "Use the letters from the previous clues",
+  answer: "AEBDCF",
+  success: "✅ Upon presenting your evidence, you come to the realization that the murderer of Timmy was the Super Evil AI at the data center facility Timmy worked at. The AI caused the electrical malfunction, killing Timmy, because of Timmy's proposed preventative acts against AI getting people's personal data.",
+  wrong: "❌ Incorrect code. Try again."
 };
 
 
@@ -217,6 +268,88 @@ function updateFinalLockButton() {
 }
 
 
+// >>> ADDED: entire section 9.5 is new (Pyodide loader + Run Code UI + executor)
+//  ========= 9.5) PYTHON SANDBOX (PYODIDE) =========
+//  Lets players run real Python in the browser for puzzles like Clue 6.
+//  The Pyodide runtime (~10MB) is only fetched the first time it's needed.
+ 
+const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+ 
+let pyodideInstance = null;
+let pyodideLoadingPromise = null;
+ 
+function loadPyodideScriptTag() {
+  return new Promise((resolve, reject) => {
+    if (window.loadPyodide) { resolve(); return; }
+    const script = document.createElement("script");
+    script.src = PYODIDE_CDN;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Could not load the Python runtime. Check your internet connection."));
+    document.head.appendChild(script);
+  });
+}
+ 
+function getPyodide() {
+  if (pyodideInstance) return Promise.resolve(pyodideInstance);
+  if (!pyodideLoadingPromise) {
+    pyodideLoadingPromise = (async () => {
+      await loadPyodideScriptTag();
+      pyodideInstance = await window.loadPyodide();
+      return pyodideInstance;
+    })();
+  }
+  return pyodideLoadingPromise;
+}
+ 
+//  Builds (once) the code editor + Run button + output panel and inserts
+//  them into the existing puzzle screen, just above the answer box.
+function ensurePythonUI() {
+  if (document.getElementById("pythonBlock")) return;
+ 
+  const answerInput = document.getElementById("pAnswer");
+  if (!answerInput) return; // puzzle screen markup not found; nothing to attach to
+ 
+  const block = document.createElement("div");
+  block.id = "pythonBlock";
+  block.style.display = "none";
+  block.innerHTML = `
+    <textarea id="pCode" rows="20" spellcheck="false"
+      style="width:100%; box-sizing:border-box; font-family: monospace; font-size: 13px;"></textarea>
+    <button id="btnRunPython" type="button">&#9654; Run Code</button>
+    <pre id="pyOutput"
+      style="white-space: pre-wrap; background:#111; color:#0f0; padding:8px; min-height: 2em;"></pre>
+  `;
+  answerInput.parentNode.insertBefore(block, answerInput);
+ 
+  document.getElementById("btnRunPython").addEventListener("click", runPythonCode);
+}
+ 
+async function runPythonCode() {
+  const codeEl = document.getElementById("pCode");
+  const outputEl = document.getElementById("pyOutput");
+  const runBtn = document.getElementById("btnRunPython");
+  if (!codeEl || !outputEl || !runBtn) return;
+ 
+  runBtn.disabled = true;
+  outputEl.textContent = "⏳ Loading Python environment (first run only)...";
+ 
+  try {
+    const pyodide = await getPyodide();
+    outputEl.textContent = "";
+ 
+    pyodide.setStdout({ batched: (s) => { outputEl.textContent += s + "\n"; } });
+    pyodide.setStderr({ batched: (s) => { outputEl.textContent += "⚠ " + s + "\n"; } });
+ 
+    await pyodide.runPythonAsync(codeEl.value);
+  } catch (err) {
+    outputEl.textContent += "\n❌ Error: " + err.message;
+  } finally {
+    runBtn.disabled = false;
+  }
+}
+// <<< END ADDED
+ 
+ 
 //  ========= 10) PUZZLE SCREEN =========
 
 let currentPuzzle = null;
@@ -243,6 +376,20 @@ function openPuzzle(id) {
 
   document.getElementById("pAnswer").value = "";
   document.getElementById("pMsg").textContent = "";
+
+  // >>> ADDED: show/hide + populate the Python sandbox for type: "python" puzzles
+  ensurePythonUI();
+  const pythonBlock = document.getElementById("pythonBlock");
+  if (pythonBlock) {
+    if (currentPuzzle.type === "python") {
+      pythonBlock.style.display = "block";
+      document.getElementById("pCode").value = currentPuzzle.starterCode || "";
+      document.getElementById("pyOutput").textContent = "";
+    } else {
+      pythonBlock.style.display = "none";
+    }
+  }
+  // <<< END ADDED
 
   showScreen("screen-puzzle");
 }
